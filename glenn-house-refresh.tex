@@ -199,13 +199,22 @@ Direct the business questions to the IT Director and the technical ones to the A
 \end{column}
 \end{columns}
 \end{frame}
-\note{Lead with the operating model: four engineers, six offices across five time zones. Switches, APs, SD-WAN and NAC in one Meraki dashboard; security policy in Cisco Secure Access. Branches follow Cisco's Unified Branch CVD (Nov 2026), a tested reference design, which lowers risk for a small team.
+\note{CUES (detail below):
+(1) Operating model: four people, six offices, one dashboard.
+(2) Branches: Unified Branch large-branch design; MX routes between VLANs, so size it for HCI file traffic.
+(3) HQ: C9500 core, Layer 2 floor stacks; failover about 30 s (Layer 2) vs 1--2 s (Layer 3).
+(4) MX sizing: MX105 at branches, MX450 or C8455-G2-MX at HQ and hubs.
+(5) On-prem alternative: SD-Access; ISE only needed for group-based segmentation.
 
-Each branch is the CVD's ``large branch'': HA MX pair, L2 distribution stack, access stacks per floor, the same VLAN template everywhere (Data 10, Voice 20, IoT 30, Guest 50, Infra 511, plus a server VLAN for the HCI). In the Unified Branch CVD the MX routes between VLANs, so traffic between users and the branch HCI crosses the MX: size it for those large project files. At HQ's 1,400 users routing moves to a C9500 core pair (StackWise Virtual) with C9300-M access stacks per floor in Layer 2, MST with the root on the core, and no VLAN 1 as native. One set of VLANs across all four floors keeps Wi-Fi roaming seamless; that guide's Option 2 also adds an Infrastructure VLAN (100) for management and a Transit VLAN (192) between the core and the MX. Know the trade-off: in Cisco's own failover tests of this Layer 2/STP design, losing a core member, an access stack member or an access uplink interrupted wireless traffic for about 30 seconds, while the Layer 3 access option recovered in 1--2 seconds but gives up campus-wide roaming. That choice belongs in the design workshop. Cisco's 2024 Cloud Campus LAN guide showed the C9500 as monitor-only; its 2026 cloud-managed campus guide manages the C9500 from the dashboard, so confirm the current support matrix before quoting.
+DETAIL.
+
+Lead with the operating model: four engineers, six offices across five time zones. Switches, APs, SD-WAN and NAC in one Meraki dashboard; security policy in Cisco Secure Access. Branches follow Cisco's Unified Branch CVD (Nov 2026), a tested reference design, which lowers risk for a small team.
+
+Each branch is the CVD's ``large branch'': HA MX pair, L2 distribution stack, access stacks per floor, the same VLAN template everywhere (Data 10, Voice 20, IoT 30, Guest 50, Infra 511, plus a server VLAN for the HCI). In the Unified Branch CVD the MX routes between VLANs, so traffic between users and the branch HCI crosses the MX: size it for those large project files. At HQ's 1,400 users routing moves to a C9500 core pair (StackWise Virtual) with C9300-M access stacks per floor in Layer 2, MST with the root on the core, and no VLAN 1 as native. One set of VLANs across all four floors keeps Wi-Fi roaming seamless; that guide's Option 2 also adds an Infrastructure VLAN (100) for management and a Transit VLAN (192) between the core and the MX. Know the trade-off: in Cisco's own failover tests of this Layer 2/STP design, losing a core member, an access stack member or an access uplink interrupted wireless traffic for about 30 seconds, while the Layer 3 access option recovered in 1--2 seconds but gives up campus-wide roaming. That choice belongs in the design workshop. Cisco's 2024 Cloud Campus LAN guide showed the C9500 as monitor-only; the July 2026 ``Cisco Secure Networking Cloud-Managed Campus Deployment Guide'' uses the C9500 as border and spine under Meraki Dashboard orchestration, so confirm the current support matrix before quoting.
 
 Size MXs with the Meraki Sizing Tool: an MX105-class pair may suit a 300-user branch, but HQ and the DC hubs need larger models (MX250/MX450 or C8455-G2-MX, all on the validated list). The MX also runs Talos IPS, malware protection and content filtering, with XDR integration. SolarWinds keeps working via SNMPv3, syslog and NetFlow v9; a ThousandEyes agent on each MX monitors M365 experience; Branch as Code keeps all six sites consistent. Wi-Fi 7 SSIDs come once per-group SSIDs are generally available; put guest and corporate SSIDs in separate groups now.
 
-On-prem alternative if asked: Cisco SD-Access on the same Catalyst hardware, per Cisco's SD-Access design guide (Feb 2026). Each branch fits ``Fabric in a Box'' (under 1,000 endpoints and 50 APs), with the wireless controller embedded on the switch stack, which also meets the 20 ms AP-to-controller limit for London. HQ fits the ``small site'' model (under 10,000 endpoints). Catalyst Center needs a 3-node cluster for high availability. ISE is optional: SD-Access works with NPS as a third-party RADIUS server, but group-based micro-segmentation (SGTs) needs ISE. SD-WAN stays a separate system, handed off one VRF per virtual network. Verdict for a team of four: SD-Access wins if they want ISE posture, profiling and group policy; otherwise it's more to run. Single-vendor alternative: Fortinet. Access Manager doesn't check MDM compliance; pair with Intune Conditional Access, or step up to ISE.}
+On-prem alternative if asked: Cisco SD-Access on the same Catalyst hardware, per Cisco's SD-Access design guide (Feb 2026). Each branch fits ``Fabric in a Box'' (under 1,000 endpoints and 50 APs), with the wireless controller embedded on the switch stack, which also meets the 20 ms AP-to-controller limit for London. HQ fits the ``small site'' model (under 10,000 endpoints). Catalyst Center needs a 3-node cluster for high availability. ISE is optional: SD-Access works with NPS as a third-party RADIUS server, but group-based micro-segmentation (SGTs) needs ISE (source: ``Software-Defined Access Solution Design Guide,'' Feb 2026, sections ``ISE is optional'' and ``Third-party NAC support''). SD-WAN stays a separate system, handed off one VRF per virtual network. Verdict for a team of four: SD-Access wins if they want ISE posture, profiling and group policy; otherwise it's more to run. Single-vendor alternative: Fortinet. Access Manager doesn't check MDM compliance; pair with Intune Conditional Access, or step up to ISE.}
 
 % =====================================================================
 % 5. Architecture
@@ -272,22 +281,24 @@ Mention two internet circuits per site, with Secure Access tunnels on both and l
 \eyebrow{Bill of materials \textperiodcentered{} estimates until surveys and exports}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.02}
+\renewcommand{\arraystretch}{1.0}
 \begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}llr@{}}
 \toprule
-\textbf{Area} & \textbf{Today} & \textbf{Proposed} & \textbf{Qty}\\ \midrule
+\textbf{Area} & \textbf{Today (est.)} & \textbf{Proposed} & \textbf{Today $\to$ proposed}\\ \midrule
 Access & 3850 stacks & C9300 stacks (multigig for APs) & 94 $\to$ 94\\ \midrule
 Branch distribution & 3850 core stacks & C9300X pair per branch & 10 $\to$ 10\\ \midrule
 HQ core & 3850 core stack & C9500 StackWise Virtual & 2 $\to$ 2\\ \midrule
 Wireless & Aironet 2700/3700 & CW9176I / CW9178I & 116 $\to$ 163\\ \midrule
 Controllers & WLCs in the DCs & Retired (cloud-managed) & 4 $\to$ 0\\ \midrule
 Routing & ISRs on MPLS & MX pairs + vMX in Azure & 11 $\to$ 17\\ \midrule
-\textbf{Total} & & & \textbf{237 $\to$ 314}\\ \bottomrule
+\textbf{Total devices} & & & \textbf{237 $\to$ 286}\\ \bottomrule
 \end{tabular*}\par\medskip
 {\color{ghTeal}\bfseries Subscriptions:} 106 switch, 163 AP and 17 MX Advantage licenses; Secure Access for 5,000 users; ThousandEyes; Duo and XDR optional.\par\smallskip
-{\color{ghTeal}\bfseries Sizing:} 1.4 ports per user, 18 users per AP; MX105 at branches, MX450 at HQ and hubs. Final counts from surveys and 3850 exports.
+{\color{ghTeal}\bfseries Sizing:} 1.4 ports per user, 18 users per AP, plus 28 uplink modules; MX105 at branches, MX450 at HQ and hubs. Final counts from surveys and 3850 exports.
 \end{frame}
-\note{Present this as a sized starting point, not a quote. Every number comes from the BOM spreadsheet: change the sizing inputs (ports per user, users per AP) and the counts update. Switch counts stay flat because the ports per user don't change; AP counts rise because Wi-Fi 7 cells are smaller and denser than the Aironet design. The four controllers disappear entirely, which is a support contract and a refresh the team never has to plan again.
+\note{SAY THIS BEFORE THEY READ THE TABLE: ``Here's how we'd size it. These are placeholders until we see your exports.''
+
+Present this as a sized starting point, not a quote. The ``today'' counts are estimates worked out from the same rules, not their inventory: about 2,900 office users at 1.4 ports each gives 94 access switches; one Aironet per 25 users gives 116 APs; one router per office plus two per data center. If they say ``we have 60 switches,'' that's useful discovery, not a problem. Every number comes from the BOM spreadsheet: change the sizing inputs (ports per user, users per AP) and the counts update. Switch counts stay flat because the ports per user don't change; AP counts rise because Wi-Fi 7 cells are smaller and denser than the Aironet design. The four controllers disappear entirely, which is a support contract and a refresh the team never has to plan again.
 
 Caveats to say out loud: existing models are placeholders until we see their inventory exports; confirm the cloud-mode C9300X distribution SKU; size MXs with the Meraki Sizing Tool. Step branches up to MX250 or C8455-G2-MX if HCI file traffic crosses the MX, and check hub VPN throughput against about 3~Gbps per data center; the C8455-G2-MX may be the better hub.}
 
@@ -324,7 +335,9 @@ Lead times set the schedule; MPLS stays until each site is stable.
 \end{column}
 \end{columns}
 \end{frame}
-\note{Sizes come from the Circuits sheet: users times 1.5~Mbps at peak, plus about 200~Mbps of HCI replication per branch, plus 30\% headroom. That gives about 845~Mbps per branch, rounded to 1~Gbps. Each data center hub is sized to carry every site if the other fails. Replace the placeholders with their real MPLS usage and replication volumes.
+\note{IF BEHIND SCHEDULE, SKIM THIS SLIDE: its key points repeat on the summary and assumptions slides.
+
+Sizes come from the Circuits sheet: users times 1.5~Mbps at peak, plus about 200~Mbps of HCI replication per branch, plus 30\% headroom. That gives about 845~Mbps per branch, rounded to 1~Gbps. The branch's second link can be DIA or business broadband from another carrier; broadband is the cheaper common choice. Each data center hub needs about 3~Gbps and is sized to carry every site if the other fails. That figure already counts only private traffic (about 30\% of user traffic plus replication), because internet traffic leaves each office locally. 5~Gbps is the next standard size up; a 10~Gbps port with a committed rate near 3~Gbps may cost less, which is a saving you can offer in the room. Replace the placeholders with their real MPLS usage and replication volumes.
 
 DIA (dedicated internet access) gives fiber, an SLA, symmetrical speeds and static IPs; the hubs need static IPs because every site's tunnels land there. Ask about diverse building entry, especially in New York towers. London lead times can run months, so order early. Offer a 5G gateway on the MX's PoE WAN port as a third path where it's worth it, such as Miami in hurricane season. For HQ, metro Ethernet or dark fiber to the nearby Dallas data center could be a cheap private path. Time each cutover to that site's MPLS contract end date.}
 
@@ -341,11 +354,11 @@ DIA (dedicated internet access) gives fiber, an SLA, symmetrical speeds and stat
 {\color{ghTeal}\bfseries 02} & \textbf{Wireless} & Wi-Fi 7 APs, no controllers; WPA3 with NPS; Wi-Fi 7 SSID features later\\ \midrule
 {\color{ghTeal}\bfseries 03} & \textbf{Routing} & MX HA pairs at every office; hubs in Dallas and Phoenix; vMX in Azure\\ \midrule
 {\color{ghTeal}\bfseries 04} & \textbf{Security} & Local breakout via Secure Access; IPS on the MX; Adaptive Policy segmentation\\ \midrule
-{\color{ghTeal}\bfseries 05} & \textbf{WAN cost} & Two diverse DIA links per site, both active; MPLS retired site by site\\ \midrule
+{\color{ghTeal}\bfseries 05} & \textbf{WAN cost} & Two diverse internet links per site, both active; MPLS retired site by site\\ \midrule
 {\color{ghOrange}\bfseries +} & \textbf{Remote access} & ZTNA via the same Secure Access service; private branch access in phase 2\\ \bottomrule
 \end{tabular}\par\medskip
-\footnotesize{\color{ghTeal}\bfseries Cisco portfolio:} Catalyst + Meraki, Wi-Fi 7, MX SD-WAN, Secure Access, ThousandEyes, XDR, Duo.\quad
-{\color{ghTeal}\bfseries SHI:} surveys, staging, parallel migration, lifecycle support.
+{\footnotesize{\color{ghTeal}\bfseries Cisco portfolio:} Catalyst + Meraki, Wi-Fi 7, MX SD-WAN, Secure Access, ThousandEyes, XDR, Duo.\quad
+{\color{ghTeal}\bfseries SHI:} surveys, staging, parallel migration, lifecycle support.\par}
 \end{frame}
 \note{This starts the final 10 minutes. Read across the rows in about two minutes: each row closes one challenge from slide 2. The point to land: one platform and one dashboard means four people can run six offices.
 
