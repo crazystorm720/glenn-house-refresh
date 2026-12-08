@@ -73,9 +73,9 @@ Existing device models are placeholders until inventory exports are available. F
 
 ## Sources
 
-- Cisco Unified Branch Design Guide (CVD), November 2026
-- Cisco Cloud Campus LAN Design Guide (CVD), August 2024
-- Cisco Software-Defined Access Solution Design Guide, February 2026
-- Cisco Secure Networking Cloud-Managed Campus Deployment Guide, July 2026
-- Cisco WPA3 Deployment Guide; Migrate to 6 GHz and Wi-Fi 7 with Cisco Wireless
-- Microsoft 365 network connectivity principles (direct breakout for "Optimize" traffic)
+- [Cisco Unified Branch Design Guide (CVD)](https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco_unified_branch_design_guide.html), November 2026
+- [Cisco Cloud Campus LAN Design Guide (CVD)](https://www.cisco.com/c/en/us/solutions/collateral/enterprise/design-zone-campus/cloud-campus-lan-design-guide.html), August 2024
+- [Cisco Software-Defined Access Solution Design Guide](https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-sda-design-guide.html), February 2026
+- [Cisco Secure Networking Cloud-Managed Campus Deployment Guide](https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/Cisco-Secure-Networking-Cloud-Managed-Deployment-Guide.html), July 2026
+- [Cisco WPA3 Deployment Guide](https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/wpa3-dep-guide-og.html); [Migrate to 6 GHz and Wi-Fi 7 with Cisco Wireless](https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/223061-migrate-to-wi-fi-7-and-6ghz.html)
+- [Microsoft 365 network connectivity principles](https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-network-connectivity-principles) (direct breakout for "Optimize" traffic)
