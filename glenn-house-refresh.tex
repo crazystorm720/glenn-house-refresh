@@ -266,7 +266,70 @@ Be upfront: Cisco's Unified Branch CVD validates the internet path (Secure Acces
 Mention two internet circuits per site, with Secure Access tunnels on both and load-balanced, and that a dashboard outage doesn't stop traffic: devices keep forwarding with their last configuration; only changes and monitoring pause.}
 
 % =====================================================================
-% 6. Summary: challenge to answer
+% 6. Bill of materials
+% =====================================================================
+\begin{frame}{What gets replaced, and with what}
+\eyebrow{Bill of materials \textperiodcentered{} estimates until surveys and exports}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}llr@{}}
+\toprule
+\textbf{Area} & \textbf{Today} & \textbf{Proposed} & \textbf{Qty}\\ \midrule
+Access & 3850 stacks & C9300 stacks (multigig for APs) & 94 $\to$ 94\\ \midrule
+Branch distribution & 3850 core stacks & C9300X pair per branch & 10 $\to$ 10\\ \midrule
+HQ core & 3850 core stack & C9500 StackWise Virtual & 2 $\to$ 2\\ \midrule
+Wireless & Aironet 2700/3700 & CW9176I / CW9178I & 116 $\to$ 163\\ \midrule
+Controllers & WLCs in the DCs & Retired (cloud-managed) & 4 $\to$ 0\\ \midrule
+Routing & ISRs on MPLS & MX pairs + vMX in Azure & 11 $\to$ 17\\ \midrule
+\textbf{Total} & & & \textbf{237 $\to$ 314}\\ \bottomrule
+\end{tabular*}\par\medskip
+{\color{ghTeal}\bfseries Subscriptions:} 106 switch, 163 AP and 17 MX Advantage licenses; Secure Access for 5,000 users; ThousandEyes; Duo and XDR optional.\par\smallskip
+{\color{ghTeal}\bfseries Sizing:} 1.4 ports per user, 18 users per AP; MX105 at branches, MX450 at HQ and hubs. Final counts from surveys and 3850 exports.
+\end{frame}
+\note{Present this as a sized starting point, not a quote. Every number comes from the BOM spreadsheet: change the sizing inputs (ports per user, users per AP) and the counts update. Switch counts stay flat because the ports per user don't change; AP counts rise because Wi-Fi 7 cells are smaller and denser than the Aironet design. The four controllers disappear entirely, which is a support contract and a refresh the team never has to plan again.
+
+Caveats to say out loud: existing models are placeholders until we see their inventory exports; confirm the cloud-mode C9300X distribution SKU; size MXs with the Meraki Sizing Tool. Step branches up to MX250 or C8455-G2-MX if HCI file traffic crosses the MX, and check hub VPN throughput against about 3~Gbps per data center; the C8455-G2-MX may be the better hub.}
+
+% =====================================================================
+% 7. Circuits
+% =====================================================================
+\begin{frame}{Two internet links per site replace MPLS}
+\eyebrow{Circuits \textperiodcentered{} dedicated internet access}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}llrl@{}}
+\toprule
+\textbf{Site} & \textbf{Primary} & \textbf{Secondary} & \textbf{Size (est.)} & \textbf{Preferred hub}\\ \midrule
+5 branches & DIA fiber, carrier A & DIA or broadband, carrier B & 1 Gbps $\times$ 2 & West: Phoenix; east: Dallas\\ \midrule
+HQ Dallas & DIA fiber, carrier A & DIA fiber, carrier B & 5 Gbps $\times$ 2 & Dallas\\ \midrule
+Dallas, Phoenix DCs & DIA fiber, carrier A & DIA fiber, carrier B & 5 Gbps $\times$ 2 each & Each backs up the other\\ \bottomrule
+\end{tabular*}\par\medskip
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.315\textwidth}
+\begin{block}{Diverse by design}
+Different carriers and separate paths, so one fiber cut can't take a site down.
+\end{block}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{block}{Both links active}
+Traffic steers by measured performance; Secure Access tunnels run on both.
+\end{block}
+\end{column}
+\begin{column}{0.315\textwidth}
+\begin{block}{Order first}
+Lead times set the schedule; MPLS stays until each site is stable.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+\note{Sizes come from the Circuits sheet: users times 1.5~Mbps at peak, plus about 200~Mbps of HCI replication per branch, plus 30\% headroom. That gives about 845~Mbps per branch, rounded to 1~Gbps. Each data center hub is sized to carry every site if the other fails. Replace the placeholders with their real MPLS usage and replication volumes.
+
+DIA (dedicated internet access) gives fiber, an SLA, symmetrical speeds and static IPs; the hubs need static IPs because every site's tunnels land there. Ask about diverse building entry, especially in New York towers. London lead times can run months, so order early. Offer a 5G gateway on the MX's PoE WAN port as a third path where it's worth it, such as Miami in hurricane season. For HQ, metro Ethernet or dark fiber to the nearby Dallas data center could be a cheap private path. Time each cutover to that site's MPLS contract end date.}
+
+% =====================================================================
+% 8. Summary: challenge to answer
 % =====================================================================
 \begin{frame}{Every challenge has an answer}
 \eyebrow{Summary \textperiodcentered{} LAN, wireless and SASE}
@@ -278,7 +341,7 @@ Mention two internet circuits per site, with Secure Access tunnels on both and l
 {\color{ghTeal}\bfseries 02} & \textbf{Wireless} & Wi-Fi 7 APs, no controllers; WPA3 with NPS; Wi-Fi 7 SSID features later\\ \midrule
 {\color{ghTeal}\bfseries 03} & \textbf{Routing} & MX HA pairs at every office; hubs in Dallas and Phoenix; vMX in Azure\\ \midrule
 {\color{ghTeal}\bfseries 04} & \textbf{Security} & Local breakout via Secure Access; IPS on the MX; Adaptive Policy segmentation\\ \midrule
-{\color{ghTeal}\bfseries 05} & \textbf{WAN cost} & Active/active dual internet, performance steering; MPLS retired site by site\\ \midrule
+{\color{ghTeal}\bfseries 05} & \textbf{WAN cost} & Two diverse DIA links per site, both active; MPLS retired site by site\\ \midrule
 {\color{ghOrange}\bfseries +} & \textbf{Remote access} & ZTNA via the same Secure Access service; private branch access in phase 2\\ \bottomrule
 \end{tabular}\par\medskip
 \footnotesize{\color{ghTeal}\bfseries Cisco portfolio:} Catalyst + Meraki, Wi-Fi 7, MX SD-WAN, Secure Access, ThousandEyes, XDR, Duo.\quad
@@ -289,7 +352,7 @@ Mention two internet circuits per site, with Secure Access tunnels on both and l
 Portfolio selling: the brief asks for it, so name the platform once here rather than product by product. Mention what SHI adds beyond the hardware: wireless surveys, staging and pre-claiming devices, a parallel migration that keeps MPLS as the rollback, and lifecycle help for a small team.}
 
 % =====================================================================
-% 7. Assumptions
+% 9. Assumptions
 % =====================================================================
 \begin{frame}{Six assumptions to confirm}
 \eyebrow{Assumptions}
@@ -304,7 +367,7 @@ HQ routes on a C9500 core pair, with Layer 2 floor stacks for seamless roaming; 
 \end{column}
 \begin{column}{0.315\textwidth}
 \begin{block}{Circuits}
-Two diverse internet circuits are available at all six offices, including London.
+Two diverse circuits are available at all six offices, including London; about 1~Gbps each per branch.
 \end{block}
 \begin{block}{Compliance}
 No requirement forces on-prem-only management or inspection; GDPR is covered for London.
@@ -329,18 +392,18 @@ The HQ routing point matters because the Unified Branch CVD routes between VLANs
 Port and AP counts are placeholders until we have switch exports and floor plans. The HCI question matters most for an architecture firm: Revit and BIM files are large, so replication and file sync can dominate WAN bandwidth, and users opening files from the local HCI put that traffic through the branch MX.}
 
 % =====================================================================
-% 8. Next steps
+% 10. Next steps
 % =====================================================================
 \begin{frame}{From this call to a pilot site}
 \eyebrow{Next steps}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.315\textwidth}
-\step{01}{Data collection}{Circuit and MPLS contract dates, 3850 port exports, floor plans, app map.}
+\step{01}{Data collection}{Circuit quotes and MPLS end dates, 3850 port exports, floor plans, app map.}
 \step{04}{Proof of concept}{Cisco Secure Access with one MX and a pilot group of users.}
 \end{column}
 \begin{column}{0.315\textwidth}
 \step{02}{Design workshop}{Networking and security leads confirm assumptions and priorities.}
-\step{05}{Budget and plan}{MX sizing, subscription licensing BOM, phased plan and MPLS-vs-internet cost.}
+\step{05}{Budget and plan}{BOM refined from surveys and exports, circuit costs, five-year MPLS-vs-internet view.}
 \end{column}
 \begin{column}{0.315\textwidth}
 \step{03}{Wireless surveys}{Predictive RF surveys for all six offices to set AP counts.}
@@ -349,7 +412,7 @@ Port and AP counts are placeholders until we have switch exports and floor plans
 \end{columns}
 \medskip
 \begin{tcolorbox}[colback=ghTeal,colframe=ghTeal,coltext=ghPaper,arc=3pt,boxsep=2pt,left=8pt,right=8pt]
-\small\textbf{Today's ask:} schedule the design workshop and share the circuit and contract inventory.
+\small\textbf{Today's ask:} schedule the design workshop, share the circuit and contract inventory, and let us start circuit quotes.
 \end{tcolorbox}
 \end{frame}
 \note{Pick the pilot by MPLS renewal date and risk, likely a smaller US branch. HQ goes last because it's the largest and benefits most from lessons learned. Migration method: build the new stacks beside the 3850s and repatch closet by closet (Cisco calls this the parallel approach), so rollback is just moving cables back. Phase in 802.1X on a pilot group first with permissive fallback VLANs for failed or unreachable authentication, then tighten to full enforcement, so nobody is locked out on day one. (``Monitor mode'' and ``low-impact mode'' are ISE terms; avoid them unless the design moves to ISE.) Segmentation follows the same path Cisco's SD-Access guide recommends for zero trust: VLANs first, then visibility, then group-based micro-segmentation, starting in default-permit and tightening to default-deny. Close by asking for a commitment to step 1 or 2, with a date.}
