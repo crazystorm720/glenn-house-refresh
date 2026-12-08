@@ -31,6 +31,8 @@
 \definecolor{ghGrayLight}{HTML}{ECEAE4}
 \definecolor{ghGrayLine}{HTML}{9A968A}
 
+% Set block style first so the colors below are not overridden.
+\metroset{block=fill}
 \setbeamercolor{normal text}{fg=ghNavy,bg=ghPaper}
 \setbeamercolor{frametitle}{fg=ghPaper,bg=ghNavy}
 \setbeamercolor{alerted text}{fg=ghOrange}
@@ -40,7 +42,6 @@
 \setbeamercolor{block body}{fg=ghGray,bg=white}
 \setbeamerfont{block title}{size=\small,series=\bfseries}
 \setbeamerfont{block body}{size=\footnotesize}
-\metroset{block=fill}
 
 \newcommand{\eyebrow}[1]{\vspace*{-0.6em}{\scriptsize\bfseries\color{ghTeal}\MakeUppercase{#1}}\par\smallskip}
 \newcommand{\kicker}[1]{{\color{ghTeal}\bfseries #1}\par}
@@ -82,11 +83,7 @@
 \end{columns}
 \end{frame}
 }
-\note{Thank them for the time. Confirm the agenda out loud and say you'll keep the last 10 minutes for a summary of the design, assumptions and next steps. Ask what a successful call looks like for them today.
-
-For remote access, ask who needs what, using Cisco's four SAFE business flows: managed laptops reaching private apps; managed laptops browsing the internet; unmanaged devices (contractors, client partners, personal tablets at job sites) reaching SaaS; and unmanaged devices reaching public-facing company apps. The answers decide between client-based and browser-based access.
-
-Keep this slide up during discovery; most of the first 18 minutes is questions, not slides.}
+\note{Thank them for the time. Confirm the agenda out loud and say you'll keep the last 10 minutes for a summary of the design, assumptions and next steps. Ask what a successful call looks like for them today, and what they like about the current VAR (never criticize the incumbent).}
 
 % =====================================================================
 % 2. Current state
@@ -106,17 +103,63 @@ Keep this slide up during discovery; most of the first 18 minutes is questions, 
 \end{tabular}\par\medskip
 \textbf{Goal:} a refresh strategy that adds security and remote access at every office, ready to quote for senior leadership.
 \end{frame}
-\note{Play back what you heard before proposing anything, and fold in what discovery added (MPLS contract dates, apps on the branch HCI, compliance, London). Ask: ``Did I miss anything, or get any of this wrong?'' Every recommendation that follows maps back to one of these five rows.}
+\note{Play back what you heard before proposing anything. Ask: ``Did I miss anything, or get any of this wrong?'' Every recommendation that follows maps back to one of these five rows, and the summary slide closes the loop on each one.}
 
 % =====================================================================
-% 3. Recommended design
+% 3. Discovery
+% =====================================================================
+\begin{frame}{What we'd like to learn today}
+\eyebrow{Discovery}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.485\textwidth}
+\begin{block}{Business and timing}
+\begin{tightitems}
+\item What sets the timeline: end-of-life dates, MPLS renewals, an audit?
+\item Budget model leadership prefers: capital, subscription or a mix
+\item Where the four-person team loses the most time today
+\end{tightitems}
+\end{block}
+\begin{block}{People and applications}
+\begin{tightitems}
+\item Who needs what, from which device: staff, contractors, clients
+\item How Revit/BIM files move between branch HCI, the DCs and users
+\item Latency-sensitive apps: Teams, rendering, VDI
+\end{tightitems}
+\end{block}
+\end{column}
+\begin{column}{0.485\textwidth}
+\begin{block}{Sites and WAN}
+\begin{tightitems}
+\item Closets, uplinks and cabling per floor (3850 exports, floor plans)
+\item Circuits available per office, especially London; MPLS end dates
+\item How HQ and Azure connect to the data centers today
+\end{tightitems}
+\end{block}
+\begin{block}{Security and identity}
+\begin{tightitems}
+\item Where NPS runs, and what happens to logins if the WAN drops
+\item What the DC inspects today that must be kept
+\item Entra ID, Intune and MFA status; UK GDPR and client confidentiality
+\end{tightitems}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+\note{Keep this slide up during discovery; most of the first 18 minutes is questions, not slides. Pick the eight or ten questions that would change the design or the quote; don't read the slide.
+
+For remote access, ask who needs what, using Cisco's four SAFE business flows: managed laptops reaching private apps; managed laptops browsing the internet; unmanaged devices (contractors, client partners, personal tablets at job sites) reaching SaaS; and unmanaged devices reaching public-facing company apps. The answers decide between client-based and browser-based access.
+
+Direct the business questions to the IT Director and the technical ones to the Architect.}
+
+% =====================================================================
+% 4. Recommended design
 % =====================================================================
 \begin{frame}{One Cisco platform, one dashboard}
-\eyebrow{Recommended design \textperiodcentered{} built on Cisco's Unified Branch validated design}
+\eyebrow{Recommended design \textperiodcentered{} built on Cisco validated designs for branch and campus}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.485\textwidth}
 \begin{block}{LAN switching}
-\kicker{Catalyst 9300-M stacks, cloud-managed}
+\kicker{Catalyst 9300-M / C9350 stacks, cloud-managed}
 \begin{tightitems}
 \item Replaces end-of-life 3850 stacks
 \item HQ: C9500 core pair routes; stack per floor
@@ -125,7 +168,7 @@ Keep this slide up during discovery; most of the first 18 minutes is questions, 
 \end{tightitems}
 \end{block}
 \begin{block}{SD-WAN}
-\kicker{Meraki MX HA pair (e.g.\ MX105) at every office}
+\kicker{Meraki MX HA pair at every office, sized per site}
 \begin{tightitems}
 \item Replaces legacy routers and MPLS
 \item Active/active dual internet, SLA-based steering
@@ -156,16 +199,16 @@ Keep this slide up during discovery; most of the first 18 minutes is questions, 
 \end{column}
 \end{columns}
 \end{frame}
-\note{Lead with the operating model: four engineers, six offices, nine time zones. Switches, APs, SD-WAN and NAC in one Meraki dashboard; security policy in Cisco Secure Access. This follows Cisco's Unified Branch CVD (Nov 2026), a tested reference design, which lowers risk for a small team.
+\note{Lead with the operating model: four engineers, six offices across five time zones. Switches, APs, SD-WAN and NAC in one Meraki dashboard; security policy in Cisco Secure Access. Branches follow Cisco's Unified Branch CVD (Nov 2026), a tested reference design, which lowers risk for a small team.
 
-Each branch is the CVD's ``large branch'': HA MX pair, L2 distribution stack, access stacks per floor, the same VLAN template everywhere (Data 10, Voice 20, IoT 30, Guest 50, Infra 511). In the Unified Branch CVD the MX routes between VLANs; at HQ's 1,400 users that moves to a core pair. HQ follows Cisco's Cloud Campus LAN CVD: C9500 StackWise Virtual collapsed core holding the VLAN gateways, C9300-M access stacks per floor in Layer 2, MST everywhere with the root on the core, no VLAN 1 as native (Option 2). One set of VLANs across all four floors, so Wi-Fi roaming is seamless. Caveat: that guide (Aug 2024) shows the C9500 core as cloud-monitored, configured by CLI; confirm current cloud-management support before quoting.
+Each branch is the CVD's ``large branch'': HA MX pair, L2 distribution stack, access stacks per floor, the same VLAN template everywhere (Data 10, Voice 20, IoT 30, Guest 50, Infra 511, plus a server VLAN for the HCI). In the Unified Branch CVD the MX routes between VLANs, so traffic between users and the branch HCI crosses the MX: size it for those large project files. At HQ's 1,400 users routing moves to a C9500 core pair (StackWise Virtual) with C9300-M access stacks per floor in Layer 2, MST with the root on the core, and no VLAN 1 as native. One set of VLANs across all four floors keeps Wi-Fi roaming seamless; that guide's Option 2 also adds an Infrastructure VLAN (100) for management and a Transit VLAN (192) between the core and the MX. Know the trade-off: in Cisco's own failover tests of this Layer 2/STP design, losing a core member, an access stack member or an access uplink interrupted wireless traffic for about 30 seconds, while the Layer 3 access option recovered in 1--2 seconds but gives up campus-wide roaming. That choice belongs in the design workshop. Cisco's 2024 Cloud Campus LAN guide showed the C9500 as monitor-only; its 2026 cloud-managed campus guide manages the C9500 from the dashboard, so confirm the current support matrix before quoting.
 
-Size MXs with the Meraki Sizing Tool; validated models include MX105 and C8455-G2-MX. The MX also runs Talos IPS, malware protection and content filtering, with XDR integration. SolarWinds keeps working via SNMPv3, syslog and NetFlow v9; a ThousandEyes agent on each MX monitors M365 experience; Branch as Code keeps all six sites consistent. Wi-Fi 7 SSIDs come once per-group SSIDs are generally available; put guest and corporate SSIDs in separate groups now.
+Size MXs with the Meraki Sizing Tool: an MX105-class pair may suit a 300-user branch, but HQ and the DC hubs need larger models (MX250/MX450 or C8455-G2-MX, all on the validated list). The MX also runs Talos IPS, malware protection and content filtering, with XDR integration. SolarWinds keeps working via SNMPv3, syslog and NetFlow v9; a ThousandEyes agent on each MX monitors M365 experience; Branch as Code keeps all six sites consistent. Wi-Fi 7 SSIDs come once per-group SSIDs are generally available; put guest and corporate SSIDs in separate groups now.
 
-On-prem alternative if asked: Cisco SD-Access (Catalyst Center + ISE + 9800 controllers) on the same hardware. HQ fits the ``small site'' model and each branch ``Fabric in a Box''. It needs a 3-node Catalyst Center cluster, at least 2 ISE nodes, and a controller local to any site over 20 ms (London). Wins if they want ISE posture and profiling. Single-vendor alternative: Fortinet. Access Manager doesn't check MDM compliance; pair with Intune Conditional Access, or step up to ISE.}
+On-prem alternative if asked: Cisco SD-Access on the same Catalyst hardware, per Cisco's SD-Access design guide (Feb 2026). Each branch fits ``Fabric in a Box'' (under 1,000 endpoints and 50 APs), with the wireless controller embedded on the switch stack, which also meets the 20 ms AP-to-controller limit for London. HQ fits the ``small site'' model (under 10,000 endpoints). Catalyst Center needs a 3-node cluster for high availability. ISE is optional: SD-Access works with NPS as a third-party RADIUS server, but group-based micro-segmentation (SGTs) needs ISE. SD-WAN stays a separate system, handed off one VRF per virtual network. Verdict for a team of four: SD-Access wins if they want ISE posture, profiling and group policy; otherwise it's more to run. Single-vendor alternative: Fortinet. Access Manager doesn't check MDM compliance; pair with Intune Conditional Access, or step up to ISE.}
 
 % =====================================================================
-% 4. Architecture
+% 5. Architecture
 % =====================================================================
 \begin{frame}{Local breakout, private apps over SD-WAN}
 \eyebrow{Architecture}
@@ -182,7 +225,7 @@ On-prem alternative if asked: Cisco SD-Access (Catalyst Center + ISE + 9800 cont
 ]
 % Office column
 \node[box] (ap) {Wi-Fi 7 APs};
-\node[box,below=of ap] (sw) {Catalyst 9300-M stacks};
+\node[box,below=of ap] (sw) {Catalyst switch stacks};
 \node[box,below=of sw] (mx) {MX SD-WAN pair};
 \node[gbox,below=of mx] (hci) {Local HCI cluster};
 \node[draw=ghGrayLine,dashed,rounded corners=6pt,inner sep=7pt,fit=(ap)(hci),
@@ -211,19 +254,42 @@ On-prem alternative if asked: Cisco SD-Access (Catalyst Center + ISE + 9800 cont
 \vspace{0.6em}
 \scriptsize
 \begin{columns}[T,onlytextwidth]
-\column{0.33\textwidth}{\color{ghOrange}\bfseries Orange, solid:} internet and SaaS, broken out locally
-\column{0.33\textwidth}{\color{ghTeal}\bfseries Teal, solid:} private apps over SD-WAN tunnels
-\column{0.33\textwidth}{\color{ghGray}\bfseries Gray, dashed:} remote users via ZTNA
+\column{0.33\textwidth}\centering{\color{ghOrange}\bfseries Orange:} internet and SaaS, local breakout
+\column{0.33\textwidth}\centering{\color{ghTeal}\bfseries Teal:} private apps over SD-WAN
+\column{0.33\textwidth}\centering{\color{ghGray}\bfseries Gray, dashed:} remote users via ZTNA
 \end{columns}
 \end{frame}
-\note{Walk the three flows. One: internet and M365 traffic leaves each office through Cisco Secure Access instead of hairpinning through Dallas or Phoenix. Two: private traffic to the data centers and Azure rides AutoVPN tunnels over internet circuits, which is how MPLS gets retired. Three: remote users connect to Secure Access with ZTNA, and reach data center or branch HCI apps over the SD-WAN fabric.
+\note{Walk the three flows. One: internet traffic leaves each office locally instead of hairpinning through Dallas or Phoenix. General web traffic goes through Cisco Secure Access; Microsoft's ``Optimize'' M365 traffic (Teams media, Exchange, SharePoint) can bypass it and go direct, as Microsoft recommends. Two: private traffic to the data centers and Azure rides AutoVPN tunnels over internet circuits, which is how MPLS gets retired. Three: remote users connect to Secure Access with ZTNA, and reach data center or branch HCI apps over the SD-WAN fabric.
 
 Be upfront: Cisco's Unified Branch CVD validates the internet path (Secure Access tunnels in outbound-only mode); private access to apps hosted at a branch is a separate design we'd validate in phase 2. Meraki's Secure Access design guide documents that path (remote user to Secure Access, then the DC hub, then the branch, with BGP over the IPsec tunnels). Plan client-based ZTNA for managed laptops and browser-based access for unmanaged devices such as contractors.
 
-Mention two internet circuits per site, with Secure Access tunnels on both and load-balanced, and that management outages don't stop traffic.}
+Mention two internet circuits per site, with Secure Access tunnels on both and load-balanced, and that a dashboard outage doesn't stop traffic: devices keep forwarding with their last configuration; only changes and monitoring pause.}
 
 % =====================================================================
-% 5. Assumptions
+% 6. Summary: challenge to answer
+% =====================================================================
+\begin{frame}{Every challenge has an answer}
+\eyebrow{Summary \textperiodcentered{} LAN, wireless and SASE}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{0.74\textwidth}@{}}
+\toprule
+{\color{ghTeal}\bfseries 01} & \textbf{Switching} & Cloud-managed Catalyst stacks; C9500 core at HQ; large-branch layout\\ \midrule
+{\color{ghTeal}\bfseries 02} & \textbf{Wireless} & Wi-Fi 7 APs, no controllers; WPA3 with NPS; Wi-Fi 7 SSID features later\\ \midrule
+{\color{ghTeal}\bfseries 03} & \textbf{Routing} & MX HA pairs at every office; hubs in Dallas and Phoenix; vMX in Azure\\ \midrule
+{\color{ghTeal}\bfseries 04} & \textbf{Security} & Local breakout via Secure Access; IPS on the MX; Adaptive Policy segmentation\\ \midrule
+{\color{ghTeal}\bfseries 05} & \textbf{WAN cost} & Active/active dual internet, performance steering; MPLS retired site by site\\ \midrule
+{\color{ghOrange}\bfseries +} & \textbf{Remote access} & ZTNA via the same Secure Access service; private branch access in phase 2\\ \bottomrule
+\end{tabular}\par\medskip
+\footnotesize{\color{ghTeal}\bfseries Cisco portfolio:} Catalyst + Meraki, Wi-Fi 7, MX SD-WAN, Secure Access, ThousandEyes, XDR, Duo.\quad
+{\color{ghTeal}\bfseries SHI:} surveys, staging, parallel migration, lifecycle support.
+\end{frame}
+\note{This starts the final 10 minutes. Read across the rows in about two minutes: each row closes one challenge from slide 2. The point to land: one platform and one dashboard means four people can run six offices.
+
+Portfolio selling: the brief asks for it, so name the platform once here rather than product by product. Mention what SHI adds beyond the hardware: wireless surveys, staging and pre-claiming devices, a parallel migration that keeps MPLS as the rollback, and lifecycle help for a small team.}
+
+% =====================================================================
+% 7. Assumptions
 % =====================================================================
 \begin{frame}{Six assumptions to confirm}
 \eyebrow{Assumptions}
@@ -233,7 +299,7 @@ Mention two internet circuits per site, with Secure Access tunnels on both and l
 Day one keeps Microsoft NPS, with a fallback if it's unreachable; Access Manager + Entra ID follows.
 \end{block}
 \begin{block}{HQ routing}
-HQ routes on a C9500 core pair, with Layer 2 floor stacks for seamless roaming.
+HQ routes on a C9500 core pair, with Layer 2 floor stacks for seamless roaming; failover trade-off reviewed in the workshop.
 \end{block}
 \end{column}
 \begin{column}{0.315\textwidth}
@@ -249,7 +315,7 @@ No requirement forces on-prem-only management or inspection; GDPR is covered for
 Cat6A for multigig APs and UPOE; about 1.3--1.5 ports per user plus APs and IoT, confirmed from 3850 exports.
 \end{block}
 \begin{block}{Branch HCI}
-The HCI clusters stay; WAN sizing depends on what they replicate to the data centers.
+The HCI clusters stay; WAN and MX sizing depend on what they replicate and serve.
 \end{block}
 \end{column}
 \end{columns}
@@ -258,12 +324,12 @@ The HCI clusters stay; WAN sizing depends on what they replicate to the data cen
 \end{frame}
 \note{Name assumptions plainly; it shows judgment, not uncertainty. Keeping NPS at cutover matches Cisco's Unified Branch CVD, which uses a central RADIUS server, and removes one change from day one. The catch: with NPS in the data center, a WAN or hub outage blocks new 802.1X logins at the branches. Plan a fallback for when RADIUS is unreachable (a ``critical VLAN'' in its own restricted segment), or move to cloud NAC sooner. Devices still need Intune for certificate-based 802.1X.
 
-The HQ routing point matters because the Unified Branch CVD routes between VLANs on the MX, which suits a 300-user branch but not 1,400 users. RADIUS from Meraki-managed devices isn't encrypted, so keep NPS traffic inside the AutoVPN tunnels, as this design already does.
+The HQ routing point matters because the Unified Branch CVD routes between VLANs on the MX, which suits a 300-user branch but not 1,400 users. If the Architect asks about failure behavior at HQ, be honest: Cisco measured about 30 seconds of wireless disruption when a core member or access uplink fails in the Layer 2 design, versus 1--2 seconds with Layer 3 access, which gives up campus-wide roaming. RADIUS from Meraki-managed devices isn't encrypted, so keep NPS traffic inside the AutoVPN tunnels, as this design already does.
 
-Port and AP counts are placeholders until we have switch exports and floor plans. The HCI question matters most for an architecture firm: Revit and BIM files are large, so replication and file sync can dominate WAN bandwidth.}
+Port and AP counts are placeholders until we have switch exports and floor plans. The HCI question matters most for an architecture firm: Revit and BIM files are large, so replication and file sync can dominate WAN bandwidth, and users opening files from the local HCI put that traffic through the branch MX.}
 
 % =====================================================================
-% 6. Next steps
+% 8. Next steps
 % =====================================================================
 \begin{frame}{From this call to a pilot site}
 \eyebrow{Next steps}
@@ -286,6 +352,6 @@ Port and AP counts are placeholders until we have switch exports and floor plans
 \small\textbf{Today's ask:} schedule the design workshop and share the circuit and contract inventory.
 \end{tcolorbox}
 \end{frame}
-\note{Pick the pilot by MPLS renewal date and risk, likely a smaller US branch. HQ goes last because it's the largest and benefits most from lessons learned. Migration method: build the new stacks beside the 3850s and repatch closet by closet (Cisco calls this the parallel approach), so rollback is just moving cables back. Roll out 802.1X in monitor mode first, then low-impact, then closed, so nobody is locked out on day one. Close by asking for a commitment to step 1 or 2, with a date.}
+\note{Pick the pilot by MPLS renewal date and risk, likely a smaller US branch. HQ goes last because it's the largest and benefits most from lessons learned. Migration method: build the new stacks beside the 3850s and repatch closet by closet (Cisco calls this the parallel approach), so rollback is just moving cables back. Phase in 802.1X on a pilot group first with permissive fallback VLANs for failed or unreachable authentication, then tighten to full enforcement, so nobody is locked out on day one. (``Monitor mode'' and ``low-impact mode'' are ISE terms; avoid them unless the design moves to ISE.) Segmentation follows the same path Cisco's SD-Access guide recommends for zero trust: VLANs first, then visibility, then group-based micro-segmentation, starting in default-permit and tightening to default-deny. Close by asking for a commitment to step 1 or 2, with a date.}
 
 \end{document}
