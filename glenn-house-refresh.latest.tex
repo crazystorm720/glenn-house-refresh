@@ -297,7 +297,7 @@
 \cue Each row closes one challenge from slide 2.
 \cue Point to land: one platform, one dashboard, so four people can run six offices.
 \cue SHI value: wireless surveys, staging, parallel migration with MPLS as rollback, lifecycle support.
-\cue \textbf{Raise it before they do:} Meraki hardware stops passing traffic if licenses lapse past the grace period. Answer: co-termed licenses and SHI renewal management.}
+\cue \textbf{Raise it before they do:} Meraki hardware stops passing traffic if licenses lapse past the grace period. Answer: one Cisco Networking Subscription with a single end date, and SHI renewal management.}
 
 % =====================================================================
 % 7. Assumptions
@@ -392,7 +392,7 @@ Backup\\[0.3em]{\normalsize\mdseries Sizing and circuits}
 \begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}llr@{}}
 \toprule
 \textbf{Area} & \textbf{Today (est.)} & \textbf{Proposed} & \textbf{Today $\to$ proposed}\\ \midrule
-Access & 3850 stacks & C9300-M stacks; C9300X-48HX-M where AP-dense & 94 $\to$ 94\\ \midrule
+Access & 3850 stacks & C9300-M stacks + one C9300X-48HX-M per floor for APs & 94 $\to$ 94\\ \midrule
 Branch distribution & 3850 core stacks & C9300X-12Y-M pair per branch, routes the LAN & 10 $\to$ 10\\ \midrule
 HQ core & 3850 core stack & C9300X-24Y-M pair, StackWise-1T & 2 $\to$ 2\\ \midrule
 Wireless & Aironet 2700/3700 & CW9176I / CW9178I & 116 $\to$ 163\\ \midrule
@@ -400,12 +400,12 @@ Controllers & WLCs in the DCs & Retired (cloud-managed) & 4 $\to$ 0\\ \midrule
 Routing & ISRs on MPLS & SD-WAN pairs + vMX in Azure & 10 $\to$ 17\\ \midrule
 \textbf{Total devices} & & & \textbf{236 $\to$ 286}\\ \bottomrule
 \end{tabular*}\par\medskip
-{\color{ghTeal}\bfseries Subscriptions:} Meraki licenses, co-termed: 106 switch, 163 AP and 17 SD-WAN; Secure Access for 5,000 users; ThousandEyes; Duo and XDR optional.\par\smallskip
-{\color{ghTeal}\bfseries Sizing:} 1.4 ports per user, 18 users per AP, plus 28 uplink modules; MX105 pairs at branches; C8455-G2-MX pairs at HQ and the DC hubs, sized for about 3~Gbps of tunnel traffic. Final counts from surveys and 3850 exports.
+{\color{ghTeal}\bfseries Subscriptions:} Cisco Networking Subscription, 60 months: 106 switch, 163 AP and 17 SD-WAN licenses; Secure Access for 5,000 users; ThousandEyes; Duo and XDR optional.\par\smallskip
+{\color{ghTeal}\bfseries Sizing:} 1.4 ports per user, 18 users per AP, plus 36 uplink modules (2 per stack; HQ runs 2 stacks per floor, 8-switch stack limit); MX105 pairs at branches; C8455-G2-MX pairs at HQ and the DC hubs, sized for about 3~Gbps of tunnel traffic. Final counts from surveys and 3850 exports.
 \end{frame}
 \note{
 \cue \textbf{Say first:} ``These are placeholders until we see your exports.''
-\cue Math: 2,900 users $\times$ 1.4 ports, rounded per floor = 94 switches. 1 Aironet per 25 users = 116; 1 Wi-Fi 7 AP per 18 users = 163. Routers today: 1 per office + 2 per DC = 10.
+\cue Math: 2,900 users $\times$ 1.4 ports, rounded per floor = 94 switches (HQ 11 per floor in 2 stacks; branches 5 per floor). All APs on the C9300X-48HX-M: Wi-Fi 7 needs UPOE. 1 Aironet per 25 users = 116; 1 Wi-Fi 7 AP per 18 users = 163. Routers today: 1 per office + 2 per DC = 10.
 \cue AP count rises because Wi-Fi 7 cells are smaller. Four controllers and their support contracts disappear.
 \cue Branch MX105 is enough because switches route the LAN; it only carries WAN traffic (about 650~Mbps peak).
 \cue HQ and hubs: about 3~Gbps through IPsec tunnels each, which is beyond MX450-class VPN throughput, so C8455-G2-MX.
