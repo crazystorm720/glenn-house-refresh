@@ -74,7 +74,7 @@ The bill of materials and circuit sizing sit in the backup on purpose. The exerc
 ## Objections prepared in the notes
 
 - **"We're a Cisco CLI shop."** The -M switches run IOS XE, and Cloud CLI keeps show commands available.
-- **"What if the licenses lapse?"** Meraki hardware stops passing traffic after the grace period. Raise this proactively; the answer is co-termed licenses and SHI renewal management.
+- **"What if the licenses lapse?"** Meraki hardware stops passing traffic after the grace period. Raise this proactively; the answer is one Cisco Networking Subscription with a single end date, and SHI renewal management.
 - **"What if the dashboard goes down?"** Devices keep forwarding on their last configuration; only changes and monitoring pause.
 - **London and UK GDPR:** confirm whether the dashboard must be hosted in the EU region.
 - **HQ failover:** the Layer 2 floor design means roughly 30 seconds of Wi-Fi disruption when a core member or uplink fails, versus 1–2 seconds with Layer 3 access. Meraki Layer 3 roaming is an option to verify on the CW917x.
@@ -84,12 +84,12 @@ The bill of materials and circuit sizing sit in the backup on purpose. The exerc
 
 All quantities and circuit sizes are planning estimates, not a quote. They are worked out from the brief using these sizing rules:
 
-- 1.4 access ports per user, rounded up per floor (94 access switches), and 18 users per Wi-Fi 7 AP (163 APs)
+- 1.4 access ports per user, rounded up per floor (94 access switches: HQ runs 11 per floor in 2 stacks because of the 8-switch stack limit; branches 5 per floor), plus 36 uplink modules (2 per stack), and 18 users per Wi-Fi 7 AP (163 APs)
 - Today's counts assume one Aironet per 25 users (116 APs) and one router per office plus two per data center (10 routers). Total devices go from 236 to 286.
 - Circuits: 1.5 Mbps per user at peak, about 200 Mbps of HCI replication per branch, and 30% headroom. That gives about 845 Mbps per branch (1 Gbps circuits) and about 3 Gbps of private traffic per data center hub.
 - MX sizing: because the switches route the LAN, branch MX105s carry only WAN traffic (about 650 Mbps peak). HQ and the hubs push about 3 Gbps through IPsec tunnels, beyond MX450-class VPN throughput, hence the C8455-G2-MX.
 
-Existing device models are placeholders until inventory exports are available. Final counts depend on wireless surveys and switch exports. The bill of materials and circuit sizing are maintained in a companion spreadsheet; the deck's figures are copied from it by hand.
+Existing device models are placeholders until inventory exports are available. Final counts depend on wireless surveys and switch exports. The bill of materials lives in the Glenn House CCW BOM spreadsheet (Estimate, By site and Assumptions tabs), licensed as a 60-month Cisco Networking Subscription. The deck's figures are copied from it by hand.
 
 **Before presenting:** confirm VPN throughput on the current MX105 and C8455-G2-MX datasheets, and check that no quoted model is end-of-sale.
 
