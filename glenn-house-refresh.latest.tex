@@ -343,8 +343,8 @@ End-of-life switching, Wi-Fi, routing & Replace all three on one platform\\ \bot
 \begin{tikzpicture}[font=\scriptsize]
 \node[gbox,minimum width=1.5cm,font=\scriptsize] (ia) at (-1.1,0) {ISP A, 1G};
 \node[gbox,minimum width=1.5cm,font=\scriptsize] (ib) at (1.1,0) {ISP B, 1G};
-\node[box,minimum width=3.6cm] (mx) at (0,-1.0) {MX105 pair};
-\node[box,minimum width=3.6cm] (dist) at (0,-2.0) {C9300X-12Y-M pair\\[-1pt]{\sub routes the LAN}};
+\node[box,minimum width=3.6cm] (mx) at (0,-1.0) {MX105 pair\\[-1pt]{\sub routes the LAN}};
+\node[box,minimum width=3.6cm] (dist) at (0,-2.0) {C9300X-12Y-M stack\\[-1pt]{\sub Layer 2 distribution}};
 \node[gbox,minimum width=1.4cm,minimum height=0.85cm,font=\scriptsize\bfseries] (f1) at (-2.0,-3.3) {Floor 1\\[-1pt]{\sub 1 stack}};
 \node[gbox,minimum width=1.4cm,minimum height=0.85cm,font=\scriptsize\bfseries] (f2) at (-0.4,-3.3) {Floor 2\\[-1pt]{\sub 1 stack}};
 \node[gbox,minimum width=1.6cm,minimum height=0.85cm,font=\scriptsize\bfseries] (hci) at (1.5,-3.3) {Local servers\\[-1pt]{\sub 25G ports}};
@@ -358,14 +358,15 @@ End-of-life switching, Wi-Fi, routing & Replace all three on one platform\\ \bot
 \begin{tcolorbox}[colback=white,colframe=ghTealLight,boxrule=0.6pt,arc=3pt,left=6pt,right=6pt,top=2pt,bottom=2pt]
 \scriptsize
 {\color{ghTeal}\bfseries Every floor:} Catalyst 9300-M stacks with 2$\times$10G uplinks, plus one C9300X-48HX-M for the APs (UPOE).\quad
-{\color{ghTeal}\bfseries Every port:} 802.1X with the Intune certificates already in use; NPS at cutover, then Access Manager and Entra ID; MAC fallback for printers; Adaptive Policy groups, permissive then default-deny.\quad
+{\color{ghTeal}\bfseries Every port:} 802.1X with the Intune certificates already in use; NPS at cutover, then Access Manager and Entra ID; MAB for printers; CVD VLANs (Data 10, Voice 20, IoT 30, Guest 50, Infra 511); MX firewall between VLANs, Adaptive Policy tags within Data.\quad
 {\color{ghTeal}\bfseries Monitoring:} the Meraki dashboard, and SolarWinds keeps polling over SNMPv3, syslog and NetFlow.
 \end{tcolorbox}
 \end{frame}
 \note{
-\cue Same pattern at every office: two links, an SD-WAN pair, a routed core or distribution pair, floor stacks.
-\cue Branches: the switch pair routes, so traffic to local servers stays on the LAN at 25G and never crosses the MX.
-\cue HQ: two stacks per floor because of the 8-switch stack limit.
+\cue Both designs follow Cisco's validated designs: the Unified Branch large branch (Nov 2026) and the Cloud Campus LAN guide for HQ.
+\cue Branches, per the CVD: the MX pair routes between VLANs and firewalls them; the distribution stack is Layer 2. Layer 3 distribution is on Cisco's roadmap, and the C9300X is ready for it.
+\cue HQ, per the campus CVD's Option 2: collapsed core that routes, Layer 2 floors without native VLAN 1, MST root on the core (4096), access stacks at 61440, Root Guard on core downlinks. Two stacks per floor (8-switch limit).
+\cue If asked why not a C9500: the CVD's C9500 was monitor-only in the dashboard; the C9300X-24Y-M is fully cloud-managed. Layer 2 floors trade slower convergence for roaming across the building.
 \cue Identity in one breath: the Intune certificates already used for Wi-Fi now cover wired ports too; NPS on day one, Access Manager with Entra ID next.
 \cue SolarWinds stays: ``your team keeps the tool it knows.''
 }
@@ -384,6 +385,7 @@ End-of-life switching, Wi-Fi, routing & Replace all three on one platform\\ \bot
 \item Final count from a predictive RF survey
 \item Powered by UPOE from the floor's HX switch
 \item The four data center controllers retire
+\item Wi-Fi 7 features on once per-group SSIDs leave beta
 \end{tightitems}
 \end{block}
 \end{column}
@@ -391,9 +393,9 @@ End-of-life switching, Wi-Fi, routing & Replace all three on one platform\\ \bot
 \begin{block}{Three SSIDs, same at every office}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.66\linewidth}@{}}
-\textbf{Corporate} & WPA3-Enterprise, 802.1X; Macs on 5 and 6 GHz\\
+\textbf{Corporate} & 802.1X, WPA3 transition mode; 2.4, 5 and 6 GHz; SSID group 2\\
 \textbf{Devices} & WPA2 with per-device keys, for gear that can't do 802.1X\\
-\textbf{Guest} & Splash page, isolated, out through Secure Access\\
+\textbf{Guest} & Splash page, isolated, internet only; SSID group 1\\
 \end{tabular}
 \end{block}
 \end{column}
@@ -401,9 +403,10 @@ End-of-life switching, Wi-Fi, routing & Replace all three on one platform\\ \bot
 \end{frame}
 \note{
 \cue Mostly wired, so Wi-Fi is for meeting rooms, guests, phones and people moving around. Fewer APs than today.
-\cue 6 GHz needs WPA3, so older devices get their own SSID on 2.4 and 5 GHz.
+\cue Per the CVD, Guest and Corporate sit in separate SSID groups now, so Wi-Fi 7 features can be switched on once per-group SSIDs leave beta.
+\cue 6 GHz needs WPA3; WPA2-only gear uses 2.4 and 5 GHz or the Devices SSID.
 \cue Recent Macs support 6 GHz, so they get the cleanest band.
-\cue Guests are clients and consultants: isolated, and filtered like everyone else.
+\cue Guests are clients and consultants: isolated, internet only, with content filtering on the MX.
 }
 
 % =====================================================================
@@ -466,7 +469,7 @@ Data center maintenance & Email, then each user switches by hand & SD-WAN hubs f
 What users reach & The network (to confirm) & Only the apps they need (zero trust); full VPN where required\\ \midrule
 Device check & None (to confirm) & Intune-compliant Mac, through Entra Conditional Access\\ \midrule
 Unmanaged devices & To confirm & Browser-based access to named apps, no client\\ \midrule
-Apps at a branch & To confirm & Secure Access, then a hub, then the branch over SD-WAN, with the same per-app rules\\ \bottomrule
+Apps at a branch & To confirm & Secure Access, then a hub, then the branch over SD-WAN; validated in the pilot\\ \bottomrule
 \end{tabular}\par\medskip
 {\footnotesize{\color{ghTeal}\bfseries Same service at every office} for local breakout; Secure Client is pushed to the Macs through Intune.\par}
 \end{frame}
@@ -475,7 +478,7 @@ Apps at a branch & To confirm & Secure Access, then a hub, then the branch over 
 \cue ``Today failover depends on people reading an email. With this, it depends on nothing.''
 \cue The client on the Macs is Cisco Secure Client (formerly AnyConnect), deployed through Intune.
 \cue No VPN concentrators to run or patch; the ones in the data centers retire.
-\cue Brief's ask, ``remote access to each branch'': last row. Every branch's apps are reachable the same way.
+\cue Brief's ask, ``remote access to each branch'': last row. The branch CVD's Secure Access tunnels are outbound-only, so this path goes through the data center hubs, which is why it's proven in the pilot.
 \cue Why not VPN on the MX: hubs cap at about 1,500 sessions each, and sessions drop on failover.
 }
 
@@ -576,7 +579,7 @@ A team of four running a migration & SHI staging, zero-touch setup, deployment s
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.78\textwidth}@{}}
 \toprule
-\textbf{LAN} & Meraki-managed Catalyst switching at every office; switches route the LAN; 802.1X on every port with Intune certificates\\ \midrule
+\textbf{LAN} & Meraki-managed Catalyst switching built on Cisco's validated designs; 802.1X on every port with Intune certificates\\ \midrule
 \textbf{Wireless} & Wi-Fi 7 sized for coverage; no controllers; three SSIDs, including one for older devices\\ \midrule
 \textbf{SASE} & Local breakout through Cisco Secure Access; SD-WAN replaces MPLS one office at a time\\ \midrule
 \textbf{Remote access} & Nearest cloud location, automatic failover, zero-trust access to apps\\ \bottomrule
@@ -682,7 +685,7 @@ Backup\\[0.3em]{\normalsize\mdseries Sizing and circuits}
 \toprule
 \textbf{Area} & \textbf{Today (est.)} & \textbf{Proposed} & \textbf{Today $\to$ proposed}\\ \midrule
 Access & 3850 stacks & C9300-M stacks + one C9300X-48HX-M per floor for APs & 94 $\to$ 94\\ \midrule
-Branch distribution & 3850 core stacks & C9300X-12Y-M pair per branch, routes the LAN & 10 $\to$ 10\\ \midrule
+Branch distribution & 3850 core stacks & C9300X-12Y-M stack per branch, Layer 2 & 10 $\to$ 10\\ \midrule
 HQ core & 3850 core stack & C9300X-24Y-M pair, StackWise-1T & 2 $\to$ 2\\ \midrule
 Wireless & Aironet 2700/3700 & CW9176I, sized for coverage & 116 $\to$ 98\\ \midrule
 Controllers & WLCs in the DCs & Retired (cloud-managed) & 4 $\to$ 0\\ \midrule
