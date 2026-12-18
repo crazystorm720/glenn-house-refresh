@@ -34,15 +34,16 @@ Scope is the network only: servers, the branch HCI clusters and endpoints stay a
 
 ## High-level design
 
-- **LAN:** Meraki-managed Catalyst switching; the switches route the LAN at every office.
-  - HQ: C9300X-24Y-M core pair (StackWise-1T), two access stacks per floor because of the 8-switch stack limit.
-  - Branches: C9300X-12Y-M distribution pair with 25G ports for local servers, one access stack per floor.
+- **LAN:** Meraki-managed Catalyst switching built on Cisco's validated designs: the Unified Branch large-branch design (November 2026) at the branches and the Cloud Campus LAN guide (August 2024, Option 2) at HQ.
+  - HQ: C9300X-24Y-M collapsed core pair (StackWise-1T) routes; Layer 2 floors without native VLAN 1, MST root on the core. Two access stacks per floor because of the 8-switch stack limit. The CVD's core was a monitor-only C9500; the C9300X is fully cloud-managed.
+  - Branches: the MX105 pair routes between VLANs and the C9300X-12Y-M stack is Layer 2 distribution, as in the CVD (Layer 3 distribution is on Cisco's roadmap). One access stack per floor; 25G ports for local servers.
   - Every floor has one C9300X-48HX-M for the access points (UPOE, multigig).
-  - 802.1X on every access port with the Intune certificates already in use, MAC-based fallback for printers and plotters, and Adaptive Policy groups (Staff, Printers and IoT, Guests, Servers).
-- **Wireless:** about 98 Cisco Wi-Fi 7 APs (CW9176I), sized for coverage, with no controllers. Three SSIDs: Corporate (WPA3-Enterprise), Devices (WPA2 with per-device keys) and Guest (isolated, out through Secure Access).
+  - 802.1X with MAB fallback (hybrid, multi-auth) on every access port, using the Intune certificates already in use.
+  - CVD VLAN template: Default 1, DATA 10, VOICE 20, IOT 30, GUEST 50, INFRA 511. The MX firewall separates VLANs; Adaptive Policy tags segment within DATA.
+- **Wireless:** about 98 Cisco Wi-Fi 7 APs (CW9176I), sized for coverage, with no controllers. Three SSIDs: Corporate (802.1X, WPA3 transition mode, SSID group 2), Devices (WPA2 with per-device keys) and Guest (splash page, isolated, internet only, SSID group 1). Per the CVD, Wi-Fi 7 features are enabled once per-group SSIDs leave beta.
 - **SD-WAN:** MX105 pairs at branches, C8455-G2-MX pairs at HQ and the Dallas and Phoenix hubs, and a vMX in Azure. Two diverse 1 Gbps internet links per site, both active (2 Gbps per site). During migration the hubs route between SD-WAN and MPLS; each office keeps MPLS 30–60 days after cutover, then it's cancelled.
-- **SASE and remote access:** local breakout through Cisco Secure Access at every office. Remote users connect to the nearest Secure Access location and reach data center, Azure and branch apps over SD-WAN; the hubs fail over between data centers automatically. Zero-trust access to apps, an Intune compliance check through Entra Conditional Access, and browser-based access for unmanaged devices.
-- **Identity:** Intune certificates already authenticate Wi-Fi and now cover wired ports too; NPS stays at cutover, and Meraki Access Manager with Entra ID follows; group policy tightens from permissive to default-deny.
+- **SASE and remote access:** local breakout through Cisco Secure Access at every office. Remote users connect to the nearest Secure Access location and reach data center, Azure and branch apps over SD-WAN (the branch path goes through the hubs, because the CVD's branch tunnels are outbound-only, so it's validated in the pilot); the hubs fail over between data centers automatically. Zero-trust access to apps, an Intune compliance check through Entra Conditional Access, and browser-based access for unmanaged devices.
+- **Identity:** Intune certificates already authenticate Wi-Fi and now cover wired ports too; NPS stays at cutover, and Meraki Access Manager with Entra ID follows; Adaptive Policy tags tighten from permissive to default-deny.
 - **Monitoring:** the Meraki dashboard, with SolarWinds still polling over SNMPv3, syslog and NetFlow.
 - **Business case (slide 12):** costs that go away (MPLS from each cutover, controllers, VPN concentrators, backhaul load, NPS later), what it costs, and a five-year comparison against a like-for-like refresh as the deliverable for leadership.
 
@@ -116,7 +117,7 @@ All quantities and circuit sizes are planning estimates, not a quote:
 - About 1 AP per 30 users for coverage, because most users are wired: 98 APs (HQ 12 per floor, branches 5 per floor)
 - Today's counts assume one Aironet per 25 users (116 APs) and one router per office plus two per data center (10 routers). Total devices go from 236 to 221.
 - Circuits: two 1 Gbps internet links at every office and data center, matching the 1 Gbps in use today. HQ and the hubs are the tightest, so they're the first to upgrade if utilization runs high.
-- MX sizing: branch MX105s carry only WAN traffic because the switches route the LAN; HQ and the hubs use the C8455-G2-MX (10 Gbps VPN), which leaves room to grow past 1 Gbps links without new hardware
+- MX sizing: branch MX105s route between VLANs, as in the Unified Branch CVD (confirm with the Meraki Sizing Tool); HQ and the hubs use the C8455-G2-MX (10 Gbps VPN), which leaves room to grow past 1 Gbps links without new hardware
 
 The bill of materials lives in the Glenn House CCW BOM spreadsheet (Estimate, By site and Assumptions tabs), licensed as a 60-month Cisco Networking Subscription. The deck's figures are copied from it by hand.
 
